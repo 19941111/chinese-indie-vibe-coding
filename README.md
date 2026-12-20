@@ -226,6 +226,10 @@
 
 ### 2026 年 11 月
 
+**[fukaichgong](https://github.com/fukaichgong)**
+
+* :white_check_mark: [晴梢](https://solo.xin/product/1961)：晴梢是微信小程序，在杭州找餐馆时，可以按店名或菜名搜索、按条件筛选，再查看具体分店。🛠 OpenAI Codex
+
 **[JJsAIhub](https://github.com/JJsAIhub)**
 
 * :white_check_mark: [Find Remote Jobs](https://findremote.online/)：整合国内外公开渠道与数百家企业官网的远程职位信源，深度过滤伪远程与中介噪音，配套英文职位中文精译，免注册直通雇主官方投递页。🛠 Claude Code / Codex
