@@ -92,6 +92,10 @@
 
 ### 2026 年 12 月
 
+**[pkuhanchao-lgtm](https://github.com/pkuhanchao-lgtm)**
+
+* :white_check_mark: [人生窗口期](https://pkuhanchao-lgtm.github.io/LifeWindows/five-years.html)：选出五年前你在忙的事，从 108 个人生窗口里收到三张提醒卡，再用后来的亲身经历给指南挑错。🛠 Codex
+
 **[seanyxie](https://github.com/seanyxie)**
 
 * :white_check_mark: [深圳模拟器 Online](https://shenzhen.seanyxie.com/)：从深圳湾出发，在电脑或手机浏览器里和朋友沿深南大道开车接单，夜晚去蛇口海上世界看喷泉。🛠 Codex
