@@ -70,6 +70,21 @@ def is_submission(issue: dict) -> bool:
             or bool(parse_body(issue.get("body"))))
 
 
+def has_pending_work(issues: List[dict], trusted: Tuple[str, ...], pending_pr_open: bool,
+                     open_bot_pr: bool) -> bool:
+    """预检：只看 GitHub 上的状态，不抓网页、不调用 AI。没有活就不必启动完整流程。"""
+    if open_bot_pr:
+        return True
+    return any(is_submission(issue) and should_evaluate(issue, trusted, pending_pr_open)
+               for issue in issues)
+
+
+def _write_output(name: str, value: str) -> None:
+    path = os.environ.get("GITHUB_OUTPUT")
+    if path:
+        open(path, "a", encoding="utf-8").write(f"{name}={value}\n")
+
+
 def _rule_result(fields: dict, url: str, fetched: Optional[FetchResult], known: Dict[str, str]) -> RuleResult:
     return RuleResult(
         missing=check_fields(fields),
@@ -300,6 +315,19 @@ def _apply_all(gh, report: Report, labels_by_number: Dict[int, set], readme_path
     return publish_accepted(gh, accepted, labels_by_number, readme_path, errors)
 
 
+def _run_check(gh: github_api.GitHub, repo: str) -> int:
+    trusted = (*TRUSTED_COMMENTERS, repo.split("/")[0])
+    open_prs = gh.open_bot_prs()
+    work = has_pending_work(gh.open_issues(), trusted, pending_pr_open=bool(open_prs),
+                            open_bot_pr=bool(open_prs))
+    _write_output("has_work", "true" if work else "false")
+    message = "有待处理的投稿，继续完整流程" if work else "今天没有需要处理的投稿，已跳过"
+    print(message)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(f"## 投稿审核\n\n{message}\n")
+    return 0
+
+
 def _refresh_main() -> None:
     """有 PR 刚被合并时，把本地 main 更新到最新，再基于最新 README 工作。"""
     branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -310,6 +338,7 @@ def _refresh_main() -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--check", action="store_true", help="只预检有没有待处理的投稿，写入 has_work 后退出")
     parser.add_argument("--issues-file")
     parser.add_argument("--readme", default="README.md")
     args = parser.parse_args(argv)
@@ -317,6 +346,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     repo = os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPO)
     copilot_ok = shutil.which("copilot") is not None
     gh = github_api.GitHub(repo)
+    if args.check:
+        return _run_check(gh, repo)
     errors: List[Tuple[int, str]] = []
     if not args.dry_run and not args.issues_file and settle_open_bot_prs(gh, errors):
         _refresh_main()

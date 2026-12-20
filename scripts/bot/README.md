@@ -1,8 +1,10 @@
 # 投稿自动审核 bot
 
-每天 20:00（UTC+4）由 GitHub Actions 运行 `.github/workflows/review-submissions.yml`，审核所有开放的「投稿」Issue。
+每天 20:00（UTC+4）由 GitHub Actions 运行 `.github/workflows/review-submissions.yml`，审核投稿类 Issue（标题含「投稿 / 收录」、带「投稿」标签或是表单格式）。**只处理 Issue 投稿；PR 投稿不经过机器人，由维护者人工校验合并。** 收录条目的署名是提交该 Issue 的 GitHub 账号。面向投稿人的说明见 [投稿指南](../../CONTRIBUTING.md#投稿后会发生什么)。
 
 ## 流程
+
+每天先做一个几秒钟的**预检**（`python -m bot.run --check`）：只看 GitHub 上有没有新投稿、被修改或被回复的投稿、等待重试的投稿、遗留的收录 PR，**不装 Node / Copilot、不调用 AI**。没有就直接结束；有才继续下面的完整流程。手动触发时可用 `force` 开关模拟定时任务的行为。
 
 1. **规则检查（代码）**：是否表单格式、必填字段、自查是否勾选、链接能否打开（失败重试 3 次）、与 README / 其他投稿是否重复、敏感关键词。
 2. **AI 判断（GitHub Copilot CLI，只返回枚举值）**：是否成品、是否属于不收类型、是否明确面向中文用户、是否敏感、把握程度。

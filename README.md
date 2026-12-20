@@ -33,11 +33,13 @@
 
 **入选标准**
 
-- ✅ 能打开、能用的**产品**：网站 / App / 小程序 / 桌面工具 / 浏览器插件
+- ✅ 能打开、能用的**产品**：网站 / App / 小程序 / 桌面工具 / 浏览器插件，有可访问的链接
 - ✅ **独立 / 个人开发者**作品（一个人或很小的团队）
 - ✅ 开发过程**大量借助 AI 编程**（Cursor / Claude Code / Codex / Copilot …）
-- ✅ **面向中文圈**
-- ❌ 不收：教程、课程、资源合集、纯代码库、纯开发者工具
+- ✅ **面向中文圈**：介绍或界面明确面向中文用户（只写「支持简体中文」不够）
+- ❌ 不收：教程、课程、资源合集、纯代码库 / 框架 / 模板、纯 API、主要面向开发者的开发者工具
+
+> 「独立开发者」和「用 AI 编程」以投稿人在表单里的勾选和说明为准，机器人不做核实。
 
 **状态图例**　`:white_check_mark:` 在运营　`:clock8:` 开发中　`:x:` 已关闭
 
@@ -51,8 +53,10 @@
 
 |  | 方式 | 说明 |
 |---|---|---|
-| 💬 | **提 Issue（推荐）** | [填投稿表单](../../issues/new?template=submit-project.yml)，写产品名 + 链接 + 一句话介绍，我们来整理 |
-| 🔀 | **发 PR** | 照下面格式，加到「作品清单」当月最上面。手把手教程见 [投稿指南 · 方式二](./CONTRIBUTING.md#方式二发-pull-request提交教程) |
+| 💬 | **提 Issue（推荐）** | [填投稿表单](../../issues/new?template=submit-project.yml)，写产品名 + 链接 + 一句话介绍。机器人**每天 20:00（UTC+4）自动审核**：符合标准的自动收录并关闭 Issue，缺信息的会评论告诉你缺什么，拿不准的转人工复核 |
+| 🔀 | **发 PR** | 照下面格式，加到「作品清单」当月最上面。**PR 不走自动审核，由维护者人工校验后合并**，通常比 Issue 慢；已收录条目的修改也请发 PR。手把手教程见 [投稿指南 · 方式二](./CONTRIBUTING.md#方式二发-pull-request提交教程) |
+
+投稿后具体会发生什么、各种结果怎么处理，见 [投稿指南 · 投稿后会发生什么](./CONTRIBUTING.md#投稿后会发生什么)。
 
 条目格式：
 
@@ -462,9 +466,17 @@
 
 **Vibe Coding 是什么？**　主要通过向 AI 编程工具（Cursor、Claude Code、Codex、Copilot、Trae 等）描述需求、把想法直接做成能跑的软件。
 
-**收录什么？**　中文独立开发者用 vibe coding 做的、能打开能用的产品。不收教程 / 资源合集 / 纯代码库 / 纯开发者工具。
+**收录什么？**　中文独立开发者用 vibe coding 做的、能打开能用的产品，且介绍或界面明确面向中文用户。不收教程 / 课程 / 资源合集 / 纯代码库 / 框架 / 模板 / 纯 API / 主要面向开发者的开发者工具。
 
-**怎么投稿？**　[提 Issue 填表](../../issues/new?template=submit-project.yml) 或发 PR，见 [CONTRIBUTING](./CONTRIBUTING.md)。
+**怎么投稿？**　[提 Issue 填表](../../issues/new?template=submit-project.yml)（自动审核）或发 PR（人工审核），见 [CONTRIBUTING](./CONTRIBUTING.md)。
+
+**投稿后多久会收录？**　Issue 投稿由机器人每天 20:00（UTC+4）统一审核一次，所以最长约一天。符合标准的会自动写入清单并关闭 Issue；缺信息的会收到评论，**编辑投稿正文或回复后，会在下一次审核时重新评估**。
+
+**被拒绝或一直「待补充」怎么办？**　按评论里列出的缺项补充即可。被拒绝并关闭的 Issue 不会再被自动评估，如果你认为判断有误，请新开一个 Issue，并在里面说明理由。
+
+**机器人会判断错吗？**　会。审核由规则检查加 GitHub Copilot 辅助判断，Copilot 会收到你的投稿文字和产品页面的公开文字摘要。判断不确定、或涉及盗版 / 账号凭据 / 博彩 / 成人等敏感类别的，不会自动处理，而是转人工复核。
+
+**怎么修改已收录的条目？**　请发 PR 直接修改 README。用 Issue 表单重新投稿会因为链接已收录而被判为重复。
 
 **用哪些工具算？**　Cursor、Claude Code、Codex、Copilot、Trae、Windsurf、v0、Bolt、Lovable 等都算。
 
@@ -475,7 +487,7 @@
 
 <br/>
 
-**Chinese Indie Vibe Coding** is a community-curated showcase of real, usable products vibe-coded by Chinese independent developers — built with AI coding tools like Cursor, Claude Code, Codex and GitHub Copilot. Websites, apps, mini-programs, desktop tools. Submit yours via a GitHub Issue or PR.
+**Chinese Indie Vibe Coding** is a community-curated showcase of real, usable products vibe-coded by Chinese independent developers — built with AI coding tools like Cursor, Claude Code, Codex and GitHub Copilot. Websites, apps, mini-programs, desktop tools. Submit yours via a GitHub Issue (reviewed automatically once a day) or a PR (reviewed manually).
 
 </details>
 
@@ -485,7 +497,7 @@
 
 ## ⚙️ 维护 · 致谢
 
-- 收稿由 AI 技能 [`process-submissions`](./.claude/skills/process-submissions/SKILL.md) 自主处理（校验 → 去重 → 入库 → 感谢），**不使用 GitHub Actions**，走托管 Routine 或本地运行。
+- Issue 投稿由 GitHub Actions 里的机器人每天 20:00（UTC+4）处理：规则检查 → GitHub Copilot 辅助判断 → 自动写入 README 或评论反馈。实现与安全设计见 [`scripts/bot`](./scripts/bot/README.md)。PR 投稿不经过机器人。
 - 投稿指南见 [CONTRIBUTING](./CONTRIBUTING.md)；内容以 [CC0](./LICENSE) 释出。
 
 <sub>关键词：Vibe Coding · 氛围编程 · AI 编程 · 面向中文 · 面向中国独立开发者 · 中文独立开发者 · 独立开发者作品集 · 独立产品 · indie developer · Cursor · Claude Code · Codex · GitHub Copilot · 作品投稿</sub>

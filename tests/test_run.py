@@ -7,8 +7,9 @@ from unittest import mock
 from bot.decide import Decision
 from bot.github_api import GhError
 from bot.parse import Entry
+from bot.messages import MARKER_PREFIX, body_hash
 from bot.run import (MAX_AUTO_ACCEPT, Evaluation, OpenedPr, apply_non_accept, evaluate_all,
-                     evaluate_issue, is_submission, pr_body, publish_accepted, resolve_grace,
+                     evaluate_issue, has_pending_work, is_submission, pr_body, publish_accepted, resolve_grace,
                      settle_open_bot_prs)
 from bot.web import FetchResult, fetch
 
@@ -300,6 +301,42 @@ class PublishAcceptedTest(unittest.TestCase):
 
         self.publish([accepted_eval(n) for n in range(1, MAX_AUTO_ACCEPT + 6)], ScriptedGh(), open_pr)
         self.assertEqual(seen["count"], MAX_AUTO_ACCEPT)
+
+
+def bot_reply(body, created="2026-12-01T00:00:00Z", login="github-actions"):
+    return {"body": f"x\n{MARKER_PREFIX}{body_hash(body)} -->", "createdAt": created, "author": {"login": login}}
+
+
+class HasPendingWorkTest(unittest.TestCase):
+    def work(self, issues, open_prs=False):
+        return has_pending_work(issues, ("github-actions", "DevEloLin"), pending_pr_open=open_prs,
+                                open_bot_pr=open_prs)
+
+    def test_no_issues_means_no_work(self):
+        self.assertFalse(self.work([]))
+
+    def test_new_submission_means_work(self):
+        self.assertTrue(self.work([issue()]))
+
+    def test_already_answered_unchanged_submission_means_no_work(self):
+        answered = {**issue(), "labels": [{"name": "待补充"}], "comments": [bot_reply(FORM)]}
+        self.assertFalse(self.work([answered]))
+
+    def test_edited_submission_means_work(self):
+        edited = {**issue(body=FORM + "\n补充"), "labels": [{"name": "待补充"}], "comments": [bot_reply(FORM)]}
+        self.assertTrue(self.work([edited]))
+
+    def test_author_reply_after_bot_comment_means_work(self):
+        reply = {"body": "补充了", "createdAt": "2026-12-02T00:00:00Z", "author": {"login": "alice"}}
+        it = {**issue(), "labels": [{"name": "待补充"}], "comments": [bot_reply(FORM), reply]}
+        self.assertTrue(self.work([it]))
+
+    def test_ordinary_issues_never_mean_work(self):
+        other = {**issue(body="只是 bug"), "title": "页面打不开", "labels": []}
+        self.assertFalse(self.work([other]))
+
+    def test_leftover_bot_pr_means_work(self):
+        self.assertTrue(self.work([], open_prs=True))
 
 
 class FetchRetryTest(unittest.TestCase):

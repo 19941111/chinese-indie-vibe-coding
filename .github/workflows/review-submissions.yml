@@ -10,6 +10,10 @@ on:
         description: "只审核、不评论、不改标签、不开 PR"
         type: boolean
         default: true
+      force:
+        description: "强制完整运行（关闭则和定时任务一样：没有待处理的投稿就跳过）"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -29,22 +33,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 几秒钟的预检：只看 GitHub 上有没有待处理的投稿，不装 Node / Copilot、不调用 AI。
+      # 没有就直接结束，后面的步骤全部跳过。手动触发默认强制完整运行（force 可关）。
+      - name: 预检有没有待处理的投稿
+        id: check
+        env:
+          PYTHONPATH: scripts
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m bot.run --check
+
+      - name: 决定是否继续
+        id: gate
+        env:
+          HAS_WORK: ${{ steps.check.outputs.has_work }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+        run: |
+          if [ "$HAS_WORK" = "true" ] || [ "$FORCE" = "true" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
         with:
           node-version: 22
 
       - name: 安装 Copilot CLI
+        if: steps.gate.outputs.go == 'true'
         run: npm install -g @github/copilot
 
       - name: 单元测试（失败则不运行 bot）
+        if: steps.gate.outputs.go == 'true'
         run: PYTHONPATH=scripts python3 -m unittest discover -s tests
 
       - name: 配置提交身份
+        if: steps.gate.outputs.go == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: 审核投稿
+        if: steps.gate.outputs.go == 'true'
         env:
           PYTHONPATH: scripts
           GH_TOKEN: ${{ github.token }}
