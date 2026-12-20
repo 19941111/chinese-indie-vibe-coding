@@ -1,9 +1,16 @@
-name: 每日审核投稿
+name: 审核投稿
 
 on:
+  # 有人提交 / 编辑 / 重新打开 Issue，或在 Issue 下评论时触发；没有人动就完全不启动。
+  # 机器人自己用 GITHUB_TOKEN 发的评论和标签不会再次触发，不会自循环。
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
   schedule:
-    # 每天 20:00（UTC+4）= 16:00 UTC
-    - cron: "0 16 * * *"
+    # 每 3 天一次的巡检，只用来重试「链接暂时打不开 / Copilot 暂时不可用」的投稿。
+    # 20:00（UTC+4）= 16:00 UTC；cron 的 */3 按「每月的日期」算，即每月 1、4、7 … 31 日，月底到下月 1 日的间隔会短于 3 天。
+    - cron: "0 16 */3 * *"
   workflow_dispatch:
     inputs:
       dry_run:

@@ -53,7 +53,7 @@
 
 |  | 方式 | 说明 |
 |---|---|---|
-| 💬 | **提 Issue（推荐）** | [填投稿表单](../../issues/new?template=submit-project.yml)，写产品名 + 链接 + 一句话介绍。机器人**每天 20:00（UTC+4）自动审核**：符合标准的自动收录并关闭 Issue，缺信息的会评论告诉你缺什么，拿不准的转人工复核 |
+| 💬 | **提 Issue（推荐）** | [填投稿表单](../../issues/new?template=submit-project.yml)，写产品名 + 链接 + 一句话介绍。提交后机器人**自动审核**（通常几分钟内出结果）：符合标准的自动收录并关闭 Issue，缺信息的会评论告诉你缺什么，拿不准的转人工复核 |
 | 🔀 | **发 PR** | 照下面格式，加到「作品清单」当月最上面。**PR 不走自动审核，由维护者人工校验后合并**，通常比 Issue 慢；已收录条目的修改也请发 PR。手把手教程见 [投稿指南 · 方式二](./CONTRIBUTING.md#方式二发-pull-request提交教程) |
 
 投稿后具体会发生什么、各种结果怎么处理，见 [投稿指南 · 投稿后会发生什么](./CONTRIBUTING.md#投稿后会发生什么)。
@@ -470,7 +470,7 @@
 
 **怎么投稿？**　[提 Issue 填表](../../issues/new?template=submit-project.yml)（自动审核）或发 PR（人工审核），见 [CONTRIBUTING](./CONTRIBUTING.md)。
 
-**投稿后多久会收录？**　Issue 投稿由机器人每天 20:00（UTC+4）统一审核一次，所以最长约一天。符合标准的会自动写入清单并关闭 Issue；缺信息的会收到评论，**编辑投稿正文或回复后，会在下一次审核时重新评估**。
+**投稿后多久会收录？**　提交 Issue 后机器人会自动触发审核，通常几分钟内出结果（GitHub Actions 排队时可能更久）。符合标准的会自动写入清单并关闭 Issue；缺信息的会收到评论，**编辑投稿正文或在 Issue 下回复后会自动重新评估**。链接暂时打不开、审核服务暂时不可用这类临时故障，会在之后的运行里重试，最迟由每 3 天一次的巡检触发。
 
 **被拒绝或一直「待补充」怎么办？**　按评论里列出的缺项补充即可。被拒绝并关闭的 Issue 不会再被自动评估，如果你认为判断有误，请新开一个 Issue，并在里面说明理由。
 
@@ -497,7 +497,7 @@
 
 ## ⚙️ 维护 · 致谢
 
-- Issue 投稿由 GitHub Actions 里的机器人每天 20:00（UTC+4）处理：规则检查 → GitHub Copilot 辅助判断 → 自动写入 README 或评论反馈。实现与安全设计见 [`scripts/bot`](./scripts/bot/README.md)。PR 投稿不经过机器人。
+- Issue 投稿由 GitHub Actions 里的机器人处理：有人提交 / 编辑 / 回复时自动触发（另有每 3 天一次的巡检，用于重试临时失败的投稿；没有投稿活动时几乎不运行）。流程：规则检查 → GitHub Copilot 辅助判断 → 自动写入 README 或评论反馈。实现与安全设计见 [`scripts/bot`](./scripts/bot/README.md)。PR 投稿不经过机器人。
 - 投稿指南见 [CONTRIBUTING](./CONTRIBUTING.md)；内容以 [CC0](./LICENSE) 释出。
 
 <sub>关键词：Vibe Coding · 氛围编程 · AI 编程 · 面向中文 · 面向中国独立开发者 · 中文独立开发者 · 独立开发者作品集 · 独立产品 · indie developer · Cursor · Claude Code · Codex · GitHub Copilot · 作品投稿</sub>

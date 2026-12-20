@@ -1,4 +1,4 @@
-"""每日审核入口：评估投稿 → 回复 / 标记 / 生成收录 PR。
+"""投稿审核入口：评估投稿 → 回复 / 标记 / 生成收录 PR。
 
 用法:
   python -m bot.run [--dry-run] [--issues-file issues.json] [--readme README.md]
