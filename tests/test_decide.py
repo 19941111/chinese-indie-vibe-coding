@@ -1,11 +1,7 @@
 import unittest
 
 from bot.decide import Decision, RuleResult, decide
-import io
-import json
-import urllib.error
-
-from bot.judge import Verdict, judge, parse_verdict
+from bot.judge import Verdict, parse_verdict
 
 
 def rules(**kw) -> RuleResult:
@@ -88,36 +84,6 @@ class ParseVerdictTest(unittest.TestCase):
 
     def test_non_dict_returns_none(self):
         self.assertIsNone(parse_verdict("accept"))
-
-
-
-def http_error(code, body):
-    return urllib.error.HTTPError("u", code, "m", {}, io.BytesIO(json.dumps(body).encode()))
-
-
-class JudgeDiagnosticsTest(unittest.TestCase):
-    def test_http_error_is_logged_with_code_and_type_but_never_the_key(self):
-        logs = []
-
-        def post(url, headers, payload):
-            raise http_error(401, {"error": {"type": "authentication_error", "message": "invalid x-api-key"}})
-
-        self.assertIsNone(judge({}, "", "sk-secret-123", post=post, log=logs.append))
-        text = " ".join(logs)
-        self.assertIn("401", text)
-        self.assertIn("authentication_error", text)
-        self.assertNotIn("sk-secret-123", text)
-
-    def test_missing_tool_call_is_logged(self):
-        logs = []
-        self.assertIsNone(judge({}, "", "k", post=lambda *a: {"content": [], "stop_reason": "end_turn"}, log=logs.append))
-        self.assertIn("end_turn", " ".join(logs))
-
-    def test_invalid_verdict_is_logged(self):
-        logs = []
-        bad = {"content": [{"type": "tool_use", "name": "submit_verdict", "input": {"confidence": "x"}}]}
-        self.assertIsNone(judge({}, "", "k", post=lambda *a: bad, log=logs.append))
-        self.assertTrue(logs)
 
 
 if __name__ == "__main__":

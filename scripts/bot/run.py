@@ -2,12 +2,13 @@
 
 用法:
   python -m bot.run [--dry-run] [--issues-file issues.json] [--readme README.md]
-环境变量: GITHUB_REPOSITORY, ANTHROPIC_API_KEY（缺省时需要 AI 判断的投稿暂缓处理，不会自动收录）。
+环境变量: GITHUB_REPOSITORY。AI 判断用 GitHub Copilot CLI（需已登录或有 GITHUB_TOKEN）；不可用时需要 AI 判断的投稿暂缓，不会自动收录。
 """
 import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -17,7 +18,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from . import github_api
 from .decide import Decision, RuleResult, decide
-from .judge import DEFAULT_MODEL, Verdict, judge
+from .judge import Verdict, judge
 from .messages import build_comment
 from .parse import Entry, build_entry, first_url, parse_body, safe_login, url_key
 from .readme import insert_entries
@@ -72,14 +73,13 @@ def _rule_result(fields: dict, url: str, fetched: Optional[FetchResult], known: 
 
 def evaluate_issue(issue: dict, known: Dict[str, str],
                    fetch_fn: Callable[[str], FetchResult],
-                   judge_fn: Callable[[dict, str, str], Optional[Verdict]],
-                   api_key: str) -> Evaluation:
+                   judge_fn: Callable[[dict, str], Optional[Verdict]]) -> Evaluation:
     fields = parse_body(issue.get("body"))
     url = first_url(fields.get("url", ""))
     fetched = fetch_fn(url) if url and not check_fields(fields) else None
     rules = _rule_result(fields, url, fetched, known)
     needs_judge = not (rules.missing or not rules.link_ok or rules.duplicate_of or rules.sensitive_hint)
-    verdict = judge_fn(fields, fetched.text if fetched else "", api_key) if needs_judge and api_key else None
+    verdict = judge_fn(fields, fetched.text if fetched else "") if needs_judge else None
     decision = decide(rules, verdict)
     login = issue["author"]["login"]
     entry = build_entry(fields) if decision.kind == "accept" else None
@@ -99,13 +99,13 @@ def resolve_grace(e: Evaluation, created_at: str, now: datetime) -> Evaluation:
     return e
 
 
-def evaluate_all(issues: List[dict], readme: str, api_key: str, model: str, *,
+def evaluate_all(issues: List[dict], readme: str, *,
                  trusted: Tuple[str, ...] = TRUSTED_COMMENTERS, pending_pr_open: bool = True,
                  fetch_fn: Callable[[str], FetchResult] = fetch,
                  judge_fn: Optional[Callable] = None,
                  clock: Callable[[], float] = time.monotonic,
                  deadline_seconds: float = DEADLINE_SECONDS) -> Report:
-    judge_fn = judge_fn or (lambda f, page, key: judge(f, page, key, model))
+    judge_fn = judge_fn or judge
     known = known_urls(readme)
     start = clock()
     results: List[Evaluation] = []
@@ -123,7 +123,7 @@ def evaluate_all(issues: List[dict], readme: str, api_key: str, model: str, *,
             deferred += 1
             continue
         try:
-            e = evaluate_issue(issue, known, fetch_fn, judge_fn, api_key)
+            e = evaluate_issue(issue, known, fetch_fn, judge_fn)
         except Exception as exc:  # noqa: BLE001 - 单个投稿出错不能拖垮整批
             errors.append((issue["number"], type(exc).__name__))
             continue
@@ -196,15 +196,17 @@ def mark_accepted(gh: github_api.GitHub, e: Evaluation, previous_labels: set) ->
         gh.comment(e.number, build_comment("accept", (), e.body))
 
 
-def summarize(report: Report, pr_url: Optional[str], dry_run: bool, api_key_set: bool) -> str:
+def summarize(report: Report, pr_url: Optional[str], dry_run: bool, copilot_ok: bool) -> str:
     lines = [f"## 投稿审核{'（dry-run）' if dry_run else ''}", "", "| Issue | 结果 | 说明 |", "|---|---|---|"]
     for e in report.results:
         lines.append(f"| #{e.number} | {e.decision.kind} | {', '.join(e.decision.codes)} |")
     if not report.results:
         lines.append("| - | 没有需要处理的投稿 | |")
     retry = sum(1 for e in report.results if e.decision.kind == "retry")
-    if retry and not api_key_set:
-        lines += ["", f"⚠️ 有 {retry} 个投稿需要 AI 判断，但没有配置 `ANTHROPIC_API_KEY`，已暂缓。"]
+    if retry and not copilot_ok:
+        lines += ["", f"⚠️ 有 {retry} 个投稿需要 AI 判断，但找不到 `copilot` 命令，已暂缓。"]
+    elif retry:
+        lines += ["", f"⚠️ 有 {retry} 个投稿暂缓：链接暂时打不开，或 Copilot 没有返回合格结论（详见日志）。"]
     if report.deferred:
         lines += ["", f"⏱ 超出本次时间预算，{report.deferred} 个投稿留到下次。"]
     for number, name in report.errors:
@@ -247,17 +249,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--issues-file")
     parser.add_argument("--readme", default="README.md")
-    parser.add_argument("--model", default=DEFAULT_MODEL)
     args = parser.parse_args(argv)
 
     repo = os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPO)
-    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    copilot_ok = shutil.which("copilot") is not None
     gh = github_api.GitHub(repo)
     issues = json.load(open(args.issues_file, encoding="utf-8")) if args.issues_file else gh.open_issues()
     readme = open(args.readme, encoding="utf-8").read()
 
     trusted = (*TRUSTED_COMMENTERS, repo.split("/")[0])
-    report = evaluate_all(issues, readme, api_key, args.model, trusted=trusted,
+    report = evaluate_all(issues, readme, trusted=trusted,
+                          judge_fn=judge if copilot_ok else (lambda f, page: None),
                           pending_pr_open=_bot_pr_open(gh) if not args.issues_file else True)
     created = {i["number"]: i["createdAt"] for i in issues}
     now = datetime.now(timezone.utc)
@@ -269,7 +271,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not args.dry_run:
         gh.ensure_labels()
         pr_url = _apply_all(gh, report, labels, args.readme, errors)
-    summary = summarize(replace(report, errors=errors), pr_url, args.dry_run, bool(api_key))
+    summary = summarize(replace(report, errors=errors), pr_url, args.dry_run, copilot_ok)
     print(summary)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(summary + "\n")

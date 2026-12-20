@@ -5,7 +5,7 @@
 ## 流程
 
 1. **规则检查（代码）**：是否表单格式、必填字段、自查是否勾选、链接能否打开（失败重试 3 次）、与 README / 其他投稿是否重复、敏感关键词。
-2. **AI 判断（Claude，只返回枚举值）**：是否成品、是否属于不收类型、是否明确面向中文用户、是否敏感、把握程度。
+2. **AI 判断（GitHub Copilot CLI，只返回枚举值）**：是否成品、是否属于不收类型、是否明确面向中文用户、是否敏感、把握程度。
 3. **决定**：
 
 | 结果 | 动作 |
@@ -18,8 +18,9 @@
 
 ## 安全设计
 
-- 投稿内容是外部输入，可能夹带提示词注入：AI 只能返回枚举值（强制 `tool_use` + 严格校验），**评论和 README 条目都由代码按固定模板生成，不使用模型的任何文字**。
-- 敏感类别（盗版、账号凭据、博彩、成人）和 AI 把握不高的，一律转人工，不会自动收录。AI 调用失败或没有配置 `ANTHROPIC_API_KEY` 时只暂缓，不会误标「需人工」。
+- 投稿内容是外部输入，可能夹带提示词注入：Copilot 以非交互模式运行并**关闭全部工具**（`--available-tools ""`），只接受严格的枚举结论，**评论和 README 条目都由代码按固定模板生成，不使用模型的任何文字**。Copilot CLI 没有按 schema 强制输出的功能，所以输出格式靠代码校验，不合格就丢弃。
+- 通过审核只是开 PR，**最后由维护者合并**，这是对提示词注入的最后一道人工把关。
+- 敏感类别（盗版、账号凭据、博彩、成人）和 AI 把握不高的，一律转人工，不会自动收录。Copilot 不可用或输出不合格时只暂缓，不会误标「需人工」。
 - 只处理投稿类 Issue（标题含「投稿 / 收录」、带「投稿」标签或是表单格式），普通 bug 和讨论不碰。
 - 评估阶段有 20 分钟总预算，超出的留到下次；单个投稿出错只记录、不影响其他投稿，整体以非 0 退出码提醒。
 - 只认可信账号（`github-actions` 和仓库所有者）发的标记评论，防止他人伪造标记让投稿永不被审核。
@@ -35,11 +36,11 @@
 # 单元测试
 PYTHONPATH=scripts python3 -m unittest discover -s tests
 
-# 只审核、不写任何东西（需要 gh 已登录；ANTHROPIC_API_KEY 可选）
+# 只审核、不写任何东西（需要 gh 已登录；已登录 Copilot CLI 时会做 AI 判断，否则暂缓）
 PYTHONPATH=scripts python3 -m bot.run --dry-run
 ```
 
 ## 需要的仓库配置
 
 - Settings → Actions → General → Workflow permissions：**Allow GitHub Actions to create and approve pull requests**。
-- Secret `ANTHROPIC_API_KEY`（没有时 bot 仍会运行，但需要 AI 判断的投稿都转人工）。
+- 不需要任何额外密钥：AI 判断用 Copilot CLI，在 Actions 里凭 `GITHUB_TOKEN` + `copilot-requests: write` 调用，计入仓库所有者的 Copilot 额度（Copilot Free 即可）。

@@ -53,14 +53,14 @@ def issue(body=FORM, number=7, login="alice", created="2026-12-01T10:00:00Z"):
 
 
 class EvaluateIssueTest(unittest.TestCase):
-    def run_eval(self, it, fetch=OK_FETCH, verdict=GOOD_VERDICT, known=None, key="k"):
+    def run_eval(self, it, fetch=OK_FETCH, verdict=GOOD_VERDICT, known=None):
         calls = {"judge": 0}
 
-        def fake_judge(fields, page, api_key):
+        def fake_judge(fields, page):
             calls["judge"] += 1
             return verdict
 
-        result = evaluate_issue(it, known or {}, lambda url: fetch, fake_judge, key)
+        result = evaluate_issue(it, known or {}, lambda url: fetch, fake_judge)
         return result, calls
 
     def test_accepts_good_submission_and_builds_entry(self):
@@ -82,11 +82,6 @@ class EvaluateIssueTest(unittest.TestCase):
     def test_duplicate_in_readme_is_rejected(self):
         result, _ = self.run_eval(issue(), known={"wordcut.example.com": "README"})
         self.assertEqual(result.decision.codes, ("duplicate",))
-
-    def test_missing_api_key_means_retry_later(self):
-        result, calls = self.run_eval(issue(), verdict=None, key="")
-        self.assertEqual(result.decision.kind, "retry")
-        self.assertEqual(calls["judge"], 0)
 
     def test_judge_failure_means_retry_later(self):
         result, _ = self.run_eval(issue(), verdict=None)
@@ -142,8 +137,8 @@ class IsSubmissionTest(unittest.TestCase):
 
 class EvaluateAllTest(unittest.TestCase):
     def run_all(self, issues, fetch_fn, clock=lambda: 0.0, deadline=1200):
-        return evaluate_all(issues, "", "key", "m", fetch_fn=fetch_fn,
-                            judge_fn=lambda f, p, k: GOOD_VERDICT, clock=clock, deadline_seconds=deadline)
+        return evaluate_all(issues, "", fetch_fn=fetch_fn, judge_fn=lambda f, p: GOOD_VERDICT,
+                            clock=clock, deadline_seconds=deadline)
 
     def test_one_crashing_issue_does_not_stop_the_rest(self):
         def fetch_fn(url):
