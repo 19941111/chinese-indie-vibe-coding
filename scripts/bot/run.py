@@ -33,6 +33,7 @@ SUBMISSION_LABEL = "投稿"
 SUBMISSION_TITLE = re.compile(r"投稿|收录")
 VALIDATE_SCRIPT = os.path.join("scripts", "validate_list.py")
 VALIDATE_TIMEOUT_SECONDS = 900
+MAX_AUTO_ACCEPT = 10  # 全自动合并时的兜底：单次最多收录这么多，其余留到下一次
 GRACE_DAYS = 3  # 新投稿的链接打不开 / AI 暂不可用时，先静默重试几天再处理
 DEADLINE_SECONDS = 20 * 60  # 评估阶段总预算，超出的留到明天（job 上限 30 分钟）
 
@@ -45,6 +46,13 @@ class Evaluation:
     body: str
     decision: Decision
     entry: Optional[Entry]
+
+
+@dataclass(frozen=True)
+class OpenedPr:
+    number: int
+    url: str
+    branch: str
 
 
 @dataclass(frozen=True)
@@ -151,7 +159,7 @@ def _git(*args: str, check: bool = True) -> None:
     subprocess.run(["git", *args], check=check)
 
 
-def open_accept_pr(gh: github_api.GitHub, accepted: List[Evaluation], readme_path: str) -> Optional[str]:
+def open_accept_pr(gh: github_api.GitHub, accepted: List[Evaluation], readme_path: str) -> Optional[OpenedPr]:
     """写入 README、校验、推分支并开 PR；任何一步失败都还原并清理，返回 None（明天重试）。"""
     original = open(readme_path, encoding="utf-8").read()
     items = [(e.login, e.month, e.entry) for e in sorted(accepted, key=lambda e: -e.number)]
@@ -167,7 +175,8 @@ def open_accept_pr(gh: github_api.GitHub, accepted: List[Evaluation], readme_pat
         _git("add", readme_path)
         _git("commit", "-m", f"docs: 收录 {len(accepted)} 个社区投稿")
         _git("push", "-u", "origin", branch)
-        return gh.create_pr(branch, f"docs: 收录 {len(accepted)} 个社区投稿", pr_body(accepted))
+        url = gh.create_pr(branch, f"docs: 收录 {len(accepted)} 个社区投稿", pr_body(accepted))
+        return OpenedPr(int(url.rstrip("/").rsplit("/", 1)[-1]), url, branch)
     except (subprocess.CalledProcessError, github_api.GhError) as exc:
         print(f"创建收录 PR 失败，已清理分支：{exc}")
         _git("checkout", "-f", "main", check=False)
@@ -188,12 +197,53 @@ def apply_non_accept(gh: github_api.GitHub, e: Evaluation, previous_labels: set)
 
 
 def mark_accepted(gh: github_api.GitHub, e: Evaluation, previous_labels: set) -> None:
-    for stale in (previous_labels & {"待补充", "需人工"}):
+    """PR 已合并：清掉旧标签并评论一次（Issue 由 PR 里的 Closes 自动关闭）。"""
+    for stale in (previous_labels & MANAGED_LABELS):
         gh.remove_label(e.number, stale)
-    already = "待合并" in previous_labels
-    gh.add_label(e.number, LABEL_FOR_KIND["accept"])
-    if not already:
-        gh.comment(e.number, build_comment("accept", (), e.body))
+    gh.comment(e.number, build_comment("accept", (), e.body))
+
+
+def settle_open_bot_prs(gh, errors: List[Tuple[int, str]]) -> int:
+    """处理上次遗留的开放收录 PR：能合并就合并；合并失败就关掉，下次用最新 main 重建，避免卡死流程。"""
+    merged = 0
+    for pr in gh.open_bot_prs():
+        try:
+            gh.merge_pr(pr["number"])
+            merged += 1
+            _best_effort(gh.delete_branch, pr.get("headRefName", ""))
+        except github_api.GhError as exc:
+            errors.append((pr["number"], str(exc)[:120]))
+            _best_effort(gh.close_pr, pr["number"])
+    return merged
+
+
+def _best_effort(fn, *args) -> None:
+    try:
+        fn(*args)
+    except github_api.GhError as exc:
+        print(f"清理失败（忽略）：{exc}")
+
+
+def publish_accepted(gh, accepted: List[Evaluation], labels_by_number: Dict[int, set], readme_path: str,
+                     errors: List[Tuple[int, str]], open_pr=open_accept_pr) -> Optional[str]:
+    """开收录 PR 并立刻合并；合并失败则关闭 PR、不动 Issue，留到下一次。返回已合并 PR 的地址。"""
+    batch = sorted(accepted, key=lambda e: e.number)[:MAX_AUTO_ACCEPT]
+    opened = open_pr(gh, batch, readme_path) if batch else None
+    if opened is None:
+        return None
+    try:
+        gh.merge_pr(opened.number)
+    except github_api.GhError as exc:
+        errors.append((opened.number, str(exc)[:120]))
+        _best_effort(gh.close_pr, opened.number)
+        return None
+    _best_effort(gh.delete_branch, opened.branch)
+    for e in batch:
+        try:
+            mark_accepted(gh, e, labels_by_number[e.number])
+        except github_api.GhError as exc:
+            errors.append((e.number, str(exc)[:120]))
+    return opened.url
 
 
 def summarize(report: Report, pr_url: Optional[str], dry_run: bool, copilot_ok: bool) -> str:
@@ -233,15 +283,14 @@ def _apply_all(gh, report: Report, labels_by_number: Dict[int, set], readme_path
             apply_non_accept(gh, e, labels_by_number[e.number])
         except github_api.GhError as exc:
             errors.append((e.number, str(exc)[:120]))
-    if not accepted or gh.has_open_bot_pr():
-        return None
-    pr_url = open_accept_pr(gh, accepted, readme_path)
-    for e in accepted if pr_url else []:
-        try:
-            mark_accepted(gh, e, labels_by_number[e.number])
-        except github_api.GhError as exc:
-            errors.append((e.number, str(exc)[:120]))
-    return pr_url
+    return publish_accepted(gh, accepted, labels_by_number, readme_path, errors)
+
+
+def _refresh_main() -> None:
+    """有 PR 刚被合并时，把本地 main 更新到最新，再基于最新 README 工作。"""
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if branch == "main":
+        _git("pull", "--ff-only", "origin", "main")
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -254,6 +303,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     repo = os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPO)
     copilot_ok = shutil.which("copilot") is not None
     gh = github_api.GitHub(repo)
+    errors: List[Tuple[int, str]] = []
+    if not args.dry_run and not args.issues_file and settle_open_bot_prs(gh, errors):
+        _refresh_main()
     issues = json.load(open(args.issues_file, encoding="utf-8")) if args.issues_file else gh.open_issues()
     readme = open(args.readme, encoding="utf-8").read()
 
@@ -266,7 +318,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     report = replace(report, results=[resolve_grace(e, created[e.number], now) for e in report.results])
     labels = {i["number"]: {l["name"] for l in i.get("labels", [])} for i in issues}
 
-    errors = list(report.errors)
+    errors.extend(report.errors)
     pr_url = None
     if not args.dry_run:
         gh.ensure_labels()

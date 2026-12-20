@@ -51,10 +51,22 @@ class GitHub:
     def close_not_planned(self, number: int) -> None:
         _run(["issue", "close", str(number), "-R", self.repo, "--reason", "not planned"])
 
-    def has_open_bot_pr(self) -> bool:
+    def open_bot_prs(self) -> List[dict]:
         out = _run(["pr", "list", "-R", self.repo, "--state", "open", "--label", "bot-accept",
-                    "--json", "number"])
-        return bool(json.loads(out))
+                    "--json", "number,headRefName"])
+        return json.loads(out)
+
+    def has_open_bot_pr(self) -> bool:
+        return bool(self.open_bot_prs())
+
+    def merge_pr(self, number: int) -> None:
+        _run(["pr", "merge", str(number), "-R", self.repo, "--squash"])
+
+    def close_pr(self, number: int) -> None:
+        _run(["pr", "close", str(number), "-R", self.repo, "--delete-branch"])
+
+    def delete_branch(self, branch: str) -> None:
+        _run(["api", "-X", "DELETE", f"repos/{self.repo}/git/refs/heads/{branch}"])
 
     def create_pr(self, branch: str, title: str, body: str) -> str:
         return _run(["pr", "create", "-R", self.repo, "--head", branch, "--base", "main",

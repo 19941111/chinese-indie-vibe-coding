@@ -5,9 +5,11 @@ from datetime import datetime, timezone
 from unittest import mock
 
 from bot.decide import Decision
+from bot.github_api import GhError
 from bot.parse import Entry
-from bot.run import (Evaluation, apply_non_accept, evaluate_all, evaluate_issue,
-                     is_submission, pr_body, resolve_grace)
+from bot.run import (MAX_AUTO_ACCEPT, Evaluation, OpenedPr, apply_non_accept, evaluate_all,
+                     evaluate_issue, is_submission, pr_body, publish_accepted, resolve_grace,
+                     settle_open_bot_prs)
 from bot.web import FetchResult, fetch
 
 FORM = """### 产品名
@@ -196,6 +198,90 @@ class ApplyTest(unittest.TestCase):
         self.assertIn("Closes #7", body)
         self.assertNotIn("octocat", body)
         self.assertNotIn("#1", body)
+
+
+class ScriptedGh:
+    """记录调用，并可让指定方法抛 GhError。"""
+
+    def __init__(self, open_prs=(), fail=()):
+        self.calls, self.open_prs, self.fail = [], list(open_prs), set(fail)
+
+    def open_bot_prs(self):
+        return self.open_prs
+
+    def __getattr__(self, name):
+        def call(*args):
+            self.calls.append((name, *args))
+            if name in self.fail:
+                raise GhError(f"{name} 失败")
+        return call
+
+
+def accepted_eval(n):
+    entry = Entry(f"P{n}", f"https://p{n}.example.com", "d", "", "", ":white_check_mark:")
+    return Evaluation(n, f"u{n}", "2026-12", "b", Decision("accept", ()), entry)
+
+
+class SettleOpenPrsTest(unittest.TestCase):
+    def test_merges_leftover_bot_pr(self):
+        gh, errors = ScriptedGh(open_prs=[{"number": 5, "headRefName": "bot/x"}]), []
+        merged = settle_open_bot_prs(gh, errors)
+        self.assertEqual(merged, 1)
+        self.assertIn(("merge_pr", 5), gh.calls)
+        self.assertEqual(errors, [])
+
+    def test_failed_merge_closes_the_pr_so_it_cannot_block_future_runs(self):
+        gh, errors = ScriptedGh(open_prs=[{"number": 5, "headRefName": "bot/x"}], fail={"merge_pr"}), []
+        merged = settle_open_bot_prs(gh, errors)
+        self.assertEqual(merged, 0)
+        self.assertIn(("close_pr", 5), gh.calls)
+        self.assertEqual([n for n, _ in errors], [5])
+
+    def test_nothing_to_do_without_open_prs(self):
+        self.assertEqual(settle_open_bot_prs(ScriptedGh(), []), 0)
+
+
+class PublishAcceptedTest(unittest.TestCase):
+    def publish(self, accepted, gh, open_pr):
+        errors = []
+        labels = {e.number: set() for e in accepted}
+        url = publish_accepted(gh, accepted, labels, "README.md", errors, open_pr=open_pr)
+        return url, errors
+
+    def test_merges_the_pr_then_comments_on_each_issue(self):
+        gh = ScriptedGh()
+        url, errors = self.publish([accepted_eval(1), accepted_eval(2)], gh,
+                                   lambda g, acc, path: OpenedPr(9, "https://x/pull/9", "bot/b"))
+        self.assertEqual(url, "https://x/pull/9")
+        names = [c[0] for c in gh.calls]
+        self.assertLess(names.index("merge_pr"), names.index("comment"))
+        self.assertEqual(names.count("comment"), 2)
+        self.assertEqual(errors, [])
+
+    def test_failed_merge_closes_pr_and_leaves_issues_untouched(self):
+        gh = ScriptedGh(fail={"merge_pr"})
+        url, errors = self.publish([accepted_eval(1)], gh,
+                                   lambda g, acc, path: OpenedPr(9, "https://x/pull/9", "bot/b"))
+        self.assertIsNone(url)
+        self.assertIn(("close_pr", 9), gh.calls)
+        self.assertNotIn("comment", [c[0] for c in gh.calls])
+        self.assertTrue(errors)
+
+    def test_no_pr_opened_means_nothing_else_happens(self):
+        gh = ScriptedGh()
+        url, _ = self.publish([accepted_eval(1)], gh, lambda g, acc, path: None)
+        self.assertIsNone(url)
+        self.assertEqual(gh.calls, [])
+
+    def test_auto_accept_is_capped_per_run(self):
+        seen = {}
+
+        def open_pr(g, acc, path):
+            seen["count"] = len(acc)
+            return OpenedPr(9, "https://x/pull/9", "bot/b")
+
+        self.publish([accepted_eval(n) for n in range(1, MAX_AUTO_ACCEPT + 6)], ScriptedGh(), open_pr)
+        self.assertEqual(seen["count"], MAX_AUTO_ACCEPT)
 
 
 class FetchRetryTest(unittest.TestCase):

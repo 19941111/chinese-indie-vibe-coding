@@ -108,6 +108,11 @@ class MessagesTest(unittest.TestCase):
     def test_reject_mentions_excluded_type(self):
         self.assertIn("API", build_comment("reject", ("excluded:api_only",), "x"))
 
+    def test_accept_comment_says_merged_not_pending(self):
+        text = build_comment("accept", (), "x")
+        self.assertIn("已收录", text)
+        self.assertNotIn("将随下一个 PR", text)
+
     def test_unknown_code_falls_back_without_raising(self):
         self.assertIn("收录标准", build_comment("needs_info", ("zzz",), "x"))
 
