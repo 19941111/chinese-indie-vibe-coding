@@ -201,6 +201,7 @@ def mark_accepted(gh: github_api.GitHub, e: Evaluation, previous_labels: set) ->
     for stale in (previous_labels & MANAGED_LABELS):
         gh.remove_label(e.number, stale)
     gh.comment(e.number, build_comment("accept", (), e.body))
+    gh.close_completed(e.number)  # 不依赖 GitHub 的 Closes 关键字（机器人合并时它不一定生效）
 
 
 def settle_open_bot_prs(gh, errors: List[Tuple[int, str]]) -> int:
@@ -211,10 +212,23 @@ def settle_open_bot_prs(gh, errors: List[Tuple[int, str]]) -> int:
             gh.merge_pr(pr["number"])
             merged += 1
             _best_effort(gh.delete_branch, pr.get("headRefName", ""))
+            _close_linked_issues(gh, pr["number"])
         except github_api.GhError as exc:
             errors.append((pr["number"], str(exc)[:120]))
             _best_effort(gh.close_pr, pr["number"])
     return merged
+
+
+def _close_linked_issues(gh, pr_number: int) -> None:
+    """遗留 PR 合并后，关闭它关联的 Issue 并清掉「待合并」标签。"""
+    try:
+        linked = gh.pr_closing_issues(pr_number)
+    except github_api.GhError as exc:
+        print(f"读取 PR #{pr_number} 关联 Issue 失败（忽略）：{exc}")
+        return
+    for number in linked:
+        _best_effort(gh.remove_label, number, "待合并")
+        _best_effort(gh.close_completed, number)
 
 
 def _best_effort(fn, *args) -> None:

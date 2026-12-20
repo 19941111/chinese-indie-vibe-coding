@@ -203,11 +203,15 @@ class ApplyTest(unittest.TestCase):
 class ScriptedGh:
     """记录调用，并可让指定方法抛 GhError。"""
 
-    def __init__(self, open_prs=(), fail=()):
+    def __init__(self, open_prs=(), fail=(), closing=None):
         self.calls, self.open_prs, self.fail = [], list(open_prs), set(fail)
+        self.closing = closing or {}
 
     def open_bot_prs(self):
         return self.open_prs
+
+    def pr_closing_issues(self, number):
+        return self.closing.get(number, [])
 
     def __getattr__(self, name):
         def call(*args):
@@ -237,6 +241,18 @@ class SettleOpenPrsTest(unittest.TestCase):
         self.assertIn(("close_pr", 5), gh.calls)
         self.assertEqual([n for n, _ in errors], [5])
 
+    def test_merged_leftover_pr_closes_its_linked_issues(self):
+        gh = ScriptedGh(open_prs=[{"number": 5, "headRefName": "bot/x"}], closing={5: [76, 77]})
+        settle_open_bot_prs(gh, [])
+        self.assertIn(("close_completed", 76), gh.calls)
+        self.assertIn(("close_completed", 77), gh.calls)
+        self.assertIn(("remove_label", 76, "待合并"), gh.calls)
+
+    def test_failed_merge_does_not_close_any_issue(self):
+        gh = ScriptedGh(open_prs=[{"number": 5, "headRefName": "bot/x"}], fail={"merge_pr"}, closing={5: [76]})
+        settle_open_bot_prs(gh, [])
+        self.assertNotIn("close_completed", [c[0] for c in gh.calls])
+
     def test_nothing_to_do_without_open_prs(self):
         self.assertEqual(settle_open_bot_prs(ScriptedGh(), []), 0)
 
@@ -256,6 +272,8 @@ class PublishAcceptedTest(unittest.TestCase):
         names = [c[0] for c in gh.calls]
         self.assertLess(names.index("merge_pr"), names.index("comment"))
         self.assertEqual(names.count("comment"), 2)
+        self.assertEqual(names.count("close_completed"), 2)
+        self.assertLess(names.index("comment"), names.index("close_completed"))
         self.assertEqual(errors, [])
 
     def test_failed_merge_closes_pr_and_leaves_issues_untouched(self):

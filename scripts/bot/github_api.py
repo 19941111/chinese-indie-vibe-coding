@@ -59,6 +59,13 @@ class GitHub:
     def has_open_bot_pr(self) -> bool:
         return bool(self.open_bot_prs())
 
+    def close_completed(self, number: int) -> None:
+        _run(["issue", "close", str(number), "-R", self.repo, "--reason", "completed"])
+
+    def pr_closing_issues(self, number: int) -> List[int]:
+        out = _run(["pr", "view", str(number), "-R", self.repo, "--json", "closingIssuesReferences"])
+        return [ref["number"] for ref in json.loads(out)["closingIssuesReferences"]]
+
     def merge_pr(self, number: int) -> None:
         _run(["pr", "merge", str(number), "-R", self.repo, "--squash"])
 
