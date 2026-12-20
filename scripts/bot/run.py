@@ -1,0 +1,280 @@
+"""每日审核入口：评估投稿 → 回复 / 标记 / 生成收录 PR。
+
+用法:
+  python -m bot.run [--dry-run] [--issues-file issues.json] [--readme README.md]
+环境变量: GITHUB_REPOSITORY, ANTHROPIC_API_KEY（缺省时需要 AI 判断的投稿暂缓处理，不会自动收录）。
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
+from typing import Callable, Dict, List, Optional, Tuple
+
+from . import github_api
+from .decide import Decision, RuleResult, decide
+from .judge import DEFAULT_MODEL, Verdict, judge
+from .messages import build_comment
+from .parse import Entry, build_entry, first_url, parse_body, safe_login, url_key
+from .readme import insert_entries
+from .rules import (TRUSTED_COMMENTERS, check_fields, find_duplicate, has_sensitive_hint,
+                    known_urls, should_evaluate)
+from .web import FetchResult, fetch
+
+DEFAULT_REPO = "DevEloLin/chinese-indie-vibe-coding"
+LABEL_FOR_KIND = {"needs_info": "待补充", "manual": "需人工", "reject": "已拒绝", "accept": "待合并"}
+MANAGED_LABELS = {"待补充", "需人工", "待合并", "已拒绝"}
+SUBMISSION_LABEL = "投稿"
+SUBMISSION_TITLE = re.compile(r"投稿|收录")
+VALIDATE_SCRIPT = os.path.join("scripts", "validate_list.py")
+VALIDATE_TIMEOUT_SECONDS = 900
+GRACE_DAYS = 3  # 新投稿的链接打不开 / AI 暂不可用时，先静默重试几天再处理
+DEADLINE_SECONDS = 20 * 60  # 评估阶段总预算，超出的留到明天（job 上限 30 分钟）
+
+
+@dataclass(frozen=True)
+class Evaluation:
+    number: int
+    login: str
+    month: str
+    body: str
+    decision: Decision
+    entry: Optional[Entry]
+
+
+@dataclass(frozen=True)
+class Report:
+    results: List[Evaluation] = field(default_factory=list)
+    errors: List[Tuple[int, str]] = field(default_factory=list)
+    deferred: int = 0
+
+
+def is_submission(issue: dict) -> bool:
+    """只处理投稿类 Issue，普通 bug / 讨论不碰。"""
+    labels = {label["name"] for label in issue.get("labels", [])}
+    return (SUBMISSION_LABEL in labels
+            or bool(SUBMISSION_TITLE.search(issue.get("title", "")))
+            or bool(parse_body(issue.get("body"))))
+
+
+def _rule_result(fields: dict, url: str, fetched: Optional[FetchResult], known: Dict[str, str]) -> RuleResult:
+    return RuleResult(
+        missing=check_fields(fields),
+        link_ok=bool(fetched and fetched.ok) if url else True,
+        duplicate_of=find_duplicate(url, known) if url else None,
+        sensitive_hint=has_sensitive_hint(fields, fetched.text if fetched else ""),
+    )
+
+
+def evaluate_issue(issue: dict, known: Dict[str, str],
+                   fetch_fn: Callable[[str], FetchResult],
+                   judge_fn: Callable[[dict, str, str], Optional[Verdict]],
+                   api_key: str) -> Evaluation:
+    fields = parse_body(issue.get("body"))
+    url = first_url(fields.get("url", ""))
+    fetched = fetch_fn(url) if url and not check_fields(fields) else None
+    rules = _rule_result(fields, url, fetched, known)
+    needs_judge = not (rules.missing or not rules.link_ok or rules.duplicate_of or rules.sensitive_hint)
+    verdict = judge_fn(fields, fetched.text if fetched else "", api_key) if needs_judge and api_key else None
+    decision = decide(rules, verdict)
+    login = issue["author"]["login"]
+    entry = build_entry(fields) if decision.kind == "accept" else None
+    if decision.kind == "accept" and (entry is None or not safe_login(login)):
+        decision, entry = Decision("manual", ()), None
+    return Evaluation(issue["number"], login, issue["createdAt"][:7], issue.get("body") or "", decision, entry)
+
+
+def resolve_grace(e: Evaluation, created_at: str, now: datetime) -> Evaluation:
+    """新投稿遇到暂时性问题先静默重试；超过宽限期再通知 / 转人工。"""
+    created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+    young = (now - created).days < GRACE_DAYS
+    if e.decision.kind == "retry" and not young:
+        return replace(e, decision=Decision("manual", ()))
+    if e.decision.codes == ("link_unreachable",) and young:
+        return replace(e, decision=Decision("retry", ("link_unreachable",)))
+    return e
+
+
+def evaluate_all(issues: List[dict], readme: str, api_key: str, model: str, *,
+                 trusted: Tuple[str, ...] = TRUSTED_COMMENTERS, pending_pr_open: bool = True,
+                 fetch_fn: Callable[[str], FetchResult] = fetch,
+                 judge_fn: Optional[Callable] = None,
+                 clock: Callable[[], float] = time.monotonic,
+                 deadline_seconds: float = DEADLINE_SECONDS) -> Report:
+    judge_fn = judge_fn or (lambda f, page, key: judge(f, page, key, model))
+    known = known_urls(readme)
+    start = clock()
+    results: List[Evaluation] = []
+    errors: List[Tuple[int, str]] = []
+    deferred = 0
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        if not is_submission(issue):
+            continue
+        labels = {label["name"] for label in issue.get("labels", [])}
+        if not should_evaluate(issue, trusted, pending_pr_open):
+            if "待合并" in labels:  # 已在等待合并的投稿，占住它的链接
+                known = {**known, url_key(first_url(parse_body(issue.get("body")).get("url", ""))): f"#{issue['number']}"}
+            continue
+        if clock() - start > deadline_seconds:
+            deferred += 1
+            continue
+        try:
+            e = evaluate_issue(issue, known, fetch_fn, judge_fn, api_key)
+        except Exception as exc:  # noqa: BLE001 - 单个投稿出错不能拖垮整批
+            errors.append((issue["number"], type(exc).__name__))
+            continue
+        results.append(e)
+        if e.decision.kind == "accept":
+            known = {**known, url_key(e.entry.url): f"#{e.number}"}
+    return Report(results, errors, deferred)
+
+
+def pr_body(accepted: List[Evaluation]) -> str:
+    """PR 正文只放 Issue 编号，不含任何投稿人写的文字（防止注入 closing keyword / @提及）。"""
+    return "机器人按收录标准审核通过的投稿：\n\n" + "\n".join(f"- Closes #{e.number}" for e in accepted)
+
+
+def _validate_readme() -> Tuple[bool, str]:
+    try:
+        done = subprocess.run([sys.executable, "-I", VALIDATE_SCRIPT], capture_output=True, text=True,
+                              timeout=VALIDATE_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        return False, "validate_list.py 超时"
+    return done.returncode == 0, (done.stdout + done.stderr)[-1500:]
+
+
+def _git(*args: str, check: bool = True) -> None:
+    subprocess.run(["git", *args], check=check)
+
+
+def open_accept_pr(gh: github_api.GitHub, accepted: List[Evaluation], readme_path: str) -> Optional[str]:
+    """写入 README、校验、推分支并开 PR；任何一步失败都还原并清理，返回 None（明天重试）。"""
+    original = open(readme_path, encoding="utf-8").read()
+    items = [(e.login, e.month, e.entry) for e in sorted(accepted, key=lambda e: -e.number)]
+    open(readme_path, "w", encoding="utf-8").write(insert_entries(original, items))
+    ok, output = _validate_readme()
+    if not ok:
+        print(f"README 校验失败，本次不开 PR：\n{output}")
+        open(readme_path, "w", encoding="utf-8").write(original)
+        return None
+    branch = f"bot/accept-{datetime.now(timezone.utc):%Y%m%d-%H%M}"
+    try:
+        _git("checkout", "-b", branch)
+        _git("add", readme_path)
+        _git("commit", "-m", f"docs: 收录 {len(accepted)} 个社区投稿")
+        _git("push", "-u", "origin", branch)
+        return gh.create_pr(branch, f"docs: 收录 {len(accepted)} 个社区投稿", pr_body(accepted))
+    except (subprocess.CalledProcessError, github_api.GhError) as exc:
+        print(f"创建收录 PR 失败，已清理分支：{exc}")
+        _git("checkout", "-f", "main", check=False)
+        _git("branch", "-D", branch, check=False)
+        _git("push", "origin", "--delete", branch, check=False)
+        return None
+
+
+def apply_non_accept(gh: github_api.GitHub, e: Evaluation, previous_labels: set) -> None:
+    """顺序：先标签、再关闭、最后评论。评论带有「已处理」标记，放最后才不会因中途失败而漏处理。"""
+    target = LABEL_FOR_KIND[e.decision.kind]
+    for stale in (previous_labels & MANAGED_LABELS) - {target}:
+        gh.remove_label(e.number, stale)
+    gh.add_label(e.number, target)
+    if e.decision.kind == "reject":
+        gh.close_not_planned(e.number)
+    gh.comment(e.number, build_comment(e.decision.kind, e.decision.codes, e.body))
+
+
+def mark_accepted(gh: github_api.GitHub, e: Evaluation, previous_labels: set) -> None:
+    for stale in (previous_labels & {"待补充", "需人工"}):
+        gh.remove_label(e.number, stale)
+    already = "待合并" in previous_labels
+    gh.add_label(e.number, LABEL_FOR_KIND["accept"])
+    if not already:
+        gh.comment(e.number, build_comment("accept", (), e.body))
+
+
+def summarize(report: Report, pr_url: Optional[str], dry_run: bool, api_key_set: bool) -> str:
+    lines = [f"## 投稿审核{'（dry-run）' if dry_run else ''}", "", "| Issue | 结果 | 说明 |", "|---|---|---|"]
+    for e in report.results:
+        lines.append(f"| #{e.number} | {e.decision.kind} | {', '.join(e.decision.codes)} |")
+    if not report.results:
+        lines.append("| - | 没有需要处理的投稿 | |")
+    retry = sum(1 for e in report.results if e.decision.kind == "retry")
+    if retry and not api_key_set:
+        lines += ["", f"⚠️ 有 {retry} 个投稿需要 AI 判断，但没有配置 `ANTHROPIC_API_KEY`，已暂缓。"]
+    if report.deferred:
+        lines += ["", f"⏱ 超出本次时间预算，{report.deferred} 个投稿留到下次。"]
+    for number, name in report.errors:
+        lines.append(f"\n❌ #{number} 处理出错：{name}")
+    if pr_url:
+        lines += ["", f"收录 PR：{pr_url}"]
+    return "\n".join(lines)
+
+
+def _bot_pr_open(gh: github_api.GitHub) -> bool:
+    try:
+        return gh.has_open_bot_pr()
+    except github_api.GhError:
+        return True  # 查不到时保守处理：不重新放行「待合并」的投稿
+
+
+def _apply_all(gh, report: Report, labels_by_number: Dict[int, set], readme_path: str,
+               errors: List[Tuple[int, str]]) -> Optional[str]:
+    accepted = [e for e in report.results if e.decision.kind == "accept"]
+    for e in report.results:
+        if e.decision.kind in ("accept", "retry"):
+            continue
+        try:
+            apply_non_accept(gh, e, labels_by_number[e.number])
+        except github_api.GhError as exc:
+            errors.append((e.number, str(exc)[:120]))
+    if not accepted or gh.has_open_bot_pr():
+        return None
+    pr_url = open_accept_pr(gh, accepted, readme_path)
+    for e in accepted if pr_url else []:
+        try:
+            mark_accepted(gh, e, labels_by_number[e.number])
+        except github_api.GhError as exc:
+            errors.append((e.number, str(exc)[:120]))
+    return pr_url
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--issues-file")
+    parser.add_argument("--readme", default="README.md")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    args = parser.parse_args(argv)
+
+    repo = os.environ.get("GITHUB_REPOSITORY", DEFAULT_REPO)
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "")
+    gh = github_api.GitHub(repo)
+    issues = json.load(open(args.issues_file, encoding="utf-8")) if args.issues_file else gh.open_issues()
+    readme = open(args.readme, encoding="utf-8").read()
+
+    trusted = (*TRUSTED_COMMENTERS, repo.split("/")[0])
+    report = evaluate_all(issues, readme, api_key, args.model, trusted=trusted,
+                          pending_pr_open=_bot_pr_open(gh) if not args.issues_file else True)
+    created = {i["number"]: i["createdAt"] for i in issues}
+    now = datetime.now(timezone.utc)
+    report = replace(report, results=[resolve_grace(e, created[e.number], now) for e in report.results])
+    labels = {i["number"]: {l["name"] for l in i.get("labels", [])} for i in issues}
+
+    errors = list(report.errors)
+    pr_url = None
+    if not args.dry_run:
+        gh.ensure_labels()
+        pr_url = _apply_all(gh, report, labels, args.readme, errors)
+    summary = summarize(replace(report, errors=errors), pr_url, args.dry_run, bool(api_key))
+    print(summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write(summary + "\n")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

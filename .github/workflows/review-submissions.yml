@@ -1,0 +1,52 @@
+name: 每日审核投稿
+
+on:
+  schedule:
+    # 每天 20:00（UTC+4）= 16:00 UTC
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只审核、不评论、不改标签、不开 PR"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# 同一时间只跑一个，避免并发改 README
+concurrency:
+  group: review-submissions
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 单元测试（失败则不运行 bot）
+        run: PYTHONPATH=scripts python3 -m unittest discover -s tests
+
+      - name: 配置提交身份
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: 审核投稿
+        env:
+          PYTHONPATH: scripts
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 -m bot.run --dry-run
+          else
+            python3 -m bot.run
+          fi

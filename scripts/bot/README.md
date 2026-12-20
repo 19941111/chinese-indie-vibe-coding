@@ -1,0 +1,45 @@
+# 投稿自动审核 bot
+
+每天 20:00（UTC+4）由 GitHub Actions 运行 `.github/workflows/review-submissions.yml`，审核所有开放的「投稿」Issue。
+
+## 流程
+
+1. **规则检查（代码）**：是否表单格式、必填字段、自查是否勾选、链接能否打开（失败重试 3 次）、与 README / 其他投稿是否重复、敏感关键词。
+2. **AI 判断（Claude，只返回枚举值）**：是否成品、是否属于不收类型、是否明确面向中文用户、是否敏感、把握程度。
+3. **决定**：
+
+| 结果 | 动作 |
+|---|---|
+| `accept` | 汇总成一个 PR 写入 README，Issue 打「待合并」，PR 合并后 Issue 自动关闭 |
+| `needs_info` | 评论缺什么，打「待补充」；投稿人修改正文或回复后下次自动重评 |
+| `reject` | 评论原因并关闭，打「已拒绝」 |
+| `manual` | 打「需人工」，等维护者处理；不自动收录 |
+| `retry` | 链接暂时打不开 / AI 暂不可用：静默跳过，明天再试；超过 3 天仍如此：链接问题会评论通知，AI 问题转人工 |
+
+## 安全设计
+
+- 投稿内容是外部输入，可能夹带提示词注入：AI 只能返回枚举值（强制 `tool_use` + 严格校验），**评论和 README 条目都由代码按固定模板生成，不使用模型的任何文字**。
+- 敏感类别（盗版、账号凭据、博彩、成人）和 AI 把握不高的，一律转人工，不会自动收录。AI 调用失败或没有配置 `ANTHROPIC_API_KEY` 时只暂缓，不会误标「需人工」。
+- 只处理投稿类 Issue（标题含「投稿 / 收录」、带「投稿」标签或是表单格式），普通 bug 和讨论不碰。
+- 评估阶段有 20 分钟总预算，超出的留到下次；单个投稿出错只记录、不影响其他投稿，整体以非 0 退出码提醒。
+- 只认可信账号（`github-actions` 和仓库所有者）发的标记评论，防止他人伪造标记让投稿永不被审核。
+- 收录 PR 的正文只含 `Closes #编号`，不含任何投稿人写的文字；PR 创建失败时会清理分支并留到明天重试。
+- 机器人用 `GITHUB_TOKEN` 开的 PR **不会触发其他 workflow**；本仓库目前没有需要触发的检查，若以后加了必需检查，需要改用 PAT 或 GitHub App。
+- 链接抓取只放行全局可路由地址（拒绝私网 / 回环 / 链路本地 / CGNAT / 组播），每一跳重定向都会重新检查；README 条目对名称、介绍、链接做清洗，只放行 http(s) 链接和 GitHub 仓库链接。
+- 同一投稿只在正文被修改或作者回复后才重评，评论里的隐藏标记记录了正文哈希，避免重复评论。
+- 写入 README 后必须通过 `scripts/validate_list.py`，否则还原、不开 PR。
+
+## 本地运行
+
+```bash
+# 单元测试
+PYTHONPATH=scripts python3 -m unittest discover -s tests
+
+# 只审核、不写任何东西（需要 gh 已登录；ANTHROPIC_API_KEY 可选）
+PYTHONPATH=scripts python3 -m bot.run --dry-run
+```
+
+## 需要的仓库配置
+
+- Settings → Actions → General → Workflow permissions：**Allow GitHub Actions to create and approve pull requests**。
+- Secret `ANTHROPIC_API_KEY`（没有时 bot 仍会运行，但需要 AI 判断的投稿都转人工）。
