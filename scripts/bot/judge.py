@@ -5,6 +5,7 @@
 - 后续评论、README 都由代码按固定模板生成，不使用模型的任何文字。
 """
 import json
+import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -88,9 +89,23 @@ def _post_json(url: str, headers: dict, payload: dict) -> dict:
         return json.loads(response.read().decode("utf-8"))
 
 
+def _stderr(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+def _describe_http_error(error: urllib.error.HTTPError) -> str:
+    """只取状态码和错误类型，不输出请求头，避免泄露 key。"""
+    try:
+        err = json.loads(error.read().decode("utf-8")).get("error", {})
+        return f"HTTP {error.code} {err.get('type', '')}: {str(err.get('message', ''))[:120]}"
+    except (ValueError, AttributeError, OSError):
+        return f"HTTP {error.code}"
+
+
 def judge(fields: dict, page_text: str, api_key: str, model: str = DEFAULT_MODEL,
-          post: Callable[[str, dict, dict], dict] = _post_json) -> Optional[Verdict]:
-    """返回 Verdict；API 出错或返回异常时返回 None（上层会转人工，不会自动收录）。"""
+          post: Callable[[str, dict, dict], dict] = _post_json,
+          log: Callable[[str], None] = _stderr) -> Optional[Verdict]:
+    """返回 Verdict；API 出错或返回异常时返回 None（上层暂缓，不会自动收录）。失败原因写日志。"""
     if not api_key:
         return None
     payload = {
@@ -105,9 +120,18 @@ def judge(fields: dict, page_text: str, api_key: str, model: str = DEFAULT_MODEL
                "content-type": "application/json"}
     try:
         response = post(API_URL, headers, payload)
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+    except urllib.error.HTTPError as error:
+        log(f"[judge] Claude API 调用失败：{_describe_http_error(error)}")
+        return None
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as error:
+        log(f"[judge] Claude API 调用失败：{type(error).__name__}")
         return None
     for block in response.get("content", []) if isinstance(response, dict) else []:
         if block.get("type") == "tool_use" and block.get("name") == TOOL_NAME:
-            return parse_verdict(block.get("input"))
+            verdict = parse_verdict(block.get("input"))
+            if verdict is None:
+                log("[judge] 模型返回的结论不符合格式，已丢弃")
+            return verdict
+    stop = response.get("stop_reason") if isinstance(response, dict) else None
+    log(f"[judge] 模型没有调用 {TOOL_NAME}（stop_reason={stop}）")
     return None
