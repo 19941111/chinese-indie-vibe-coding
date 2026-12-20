@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[EathonEvans](https://github.com/EathonEvans)**
+
+* :clock8: [IdeaBridge](https://ideabridge.ethon-link.work/)：让独立开发者的想法和作品被同行看见，方便找到愿意试用、给反馈或一起做的人。现在想找 3 位手上有作品的开发者，试一次 10 分钟的产品互评。有兴趣可以在这条投稿下留言
+
 **[pkuhanchao-lgtm](https://github.com/pkuhanchao-lgtm)**
 
 * :white_check_mark: [人生窗口期](https://pkuhanchao-lgtm.github.io/LifeWindows/five-years.html)：选出五年前你在忙的事，从 108 个人生窗口里收到三张提醒卡，再用后来的亲身经历给指南挑错。🛠 Codex
