@@ -90,6 +90,227 @@
 
 > 社区投稿，**最新在上**。你的下一个作品，就在这条时间线上。
 
+### 2026 年 12 月
+
+**[seanyxie](https://github.com/seanyxie)**
+
+* :white_check_mark: [深圳模拟器 Online](https://shenzhen.seanyxie.com/)：从深圳湾出发，在电脑或手机浏览器里和朋友沿深南大道开车接单，夜晚去蛇口海上世界看喷泉。🛠 Codex
+
+**[seeyouwzy-sketch](https://github.com/seeyouwzy-sketch)**
+
+* :white_check_mark: [听潮 Tingchao](https://tingchao.space.mcode.cn/)：等 Mac 版 Codex 回复时看一片海，文字像歌词一样逐句浮现，任务结束时海上日出。免费开源，当前支持 Codex 桌面端的本地对话。🛠 Codex · [仓库](https://github.com/seeyouwzy-sketch/tingchao)
+
+**[shn7338](https://github.com/shn7338)**
+
+* :clock8: [运费镜](https://yunfeijing.familiarbluff1024.chatgpt.site/)：给电商商家和小型仓库核对快递月账单的网页工具，在浏览器本地比对 Excel 账单、发货记录和首续重协议价，逐笔列出超价、重复行和缺单。🛠 Codex
+
+**[Ryeblablabla](https://github.com/Ryeblablabla)**
+
+* :clock8: [口袋精灵·Click](https://koudaiclick.com/)：在浏览器里抓宠、进化、配队的中文放置游戏，五只波姆王合出五彩波姆，合完六只都能上场。手机、电脑都支持游客试玩。🛠 Codex
+
+**[Waynejoker-bot](https://github.com/Waynejoker-bot)**
+
+* :white_check_mark: [Poppin Cue](https://www.igrowth.cc/cue)：iPhone 上随口记下回忆，隔几周再问 Cue 送什么生日礼物，它能把两段录音连起来，想到一张会唱那首歌的生日卡。🛠 Codex
+
+**[itqzw](https://github.com/itqzw)**
+
+* :white_check_mark: [萌鱼奇遇记](https://mengyu-qiyuji.tuftedode8.chatgpt.site/)：微信单机小游戏，划线带小鱼闯过 100 关，按拾光顺序连出专属明信片，每天还能解水道谜题、布置水族馆（免费，含广告）
+
+**[CYSCYS14](https://github.com/CYSCYS14)**
+
+* :white_check_mark: [Seoul Shelf & TripShelf](https://seoulshelf-tools.pages.dev/?lang=cn)：打开就能排韩国 / 14 国自由行：选现成路线或让 AI 排，按天看到每站时间、交通时间与车费、天气和预估花费，免费免注册。🛠 Claude
+
+**[mark-timeless](https://github.com/mark-timeless)**
+
+* :white_check_mark: [PredictScope](https://predictscope.app/)：用 AI 研报拆解 Polymarket 和 Kalshi 事件的结算规则与正反证据，用「聪明钱」追踪 Polymarket 大额交易和钱包持仓，关注事件后可接收变化提醒
+
+**[qgongsun315-arch](https://github.com/qgongsun315-arch)**
+
+* :white_check_mark: [折一封生日信](https://mi9-tools.deed.page/)：把合照和祝福做成能拆信、点按吹蜡烛的互动 HTML 贺卡，也可导出 PNG 分享；网页可拆开示例信，电脑制作版 9.90 元买断。🛠 Codex
+
+**[mjj829](https://github.com/mjj829)**
+
+* :white_check_mark: [Shot Planner 七图拍摄简报](https://nie-studio-tools-shop.fourthwall.com/products/shot-planner-7-image-product-photography-brief)：中国跨境卖家用的七图拍摄简报工具：把尺寸参照、细节和包装等七张图的要求写进离线网页，导出英文拍摄简报给摄影师；英文界面，单次购买 5 美元。🛠 Codex
+
+**[zzgtylor](https://github.com/zzgtylor)**
+
+* :white_check_mark: [WordCut 字剪](https://zzgtylor.github.io/WordCut/)：录播客时一句话说了三遍，在文稿里挑出想保留的那一遍，另外两遍分别选中、按退格删掉，试听接缝后就能导出音频。🛠 Codex · [仓库](https://github.com/zzgtylor/WordCut)
+
+**[XuYang-06](https://github.com/XuYang-06)**
+
+* :clock8: [此间 · 一起玩的创作社区](https://cijian.alkalicatfish6.chatgpt.site/)：听两遍海边风铃，猜出被换掉的那一拍，再把自己的八拍回信留在广场，让朋友或智能体接着改。🛠 Codex · [仓库](https://github.com/XuYang-06/cijian-ear)
+
+**[metaeye51-cmd](https://github.com/metaeye51-cmd)**
+
+* :clock8: [AI 首单挑战 · First Sale Arena](https://d349gmtlk3a606.cloudfront.net/?lang=zh)：匿名看两个 30 秒产品短片开头，选出你愿意买的一版，再看 AI 团队能否把观众偏好变成真实首单。🛠 Codex
+
+**[serendipityApe](https://github.com/serendipityApe)**
+
+* :white_check_mark: [Peelscape · 远方来信「漂游群岛」](https://peelscape.com/zh/scenes/drifting-islands/)：在鹈鹕背上的港口贴回一只叼信的橘猫，再点灯塔走进分信所，沿着这条邮路逛完 4 座动物岛、8 幕场景，187 张贴纸在浏览器里就能免费玩。🛠 Codex
+
+**[yan9651688](https://github.com/yan9651688)**
+
+* :white_check_mark: [易拓 AI · 字幕校时](https://yan9651688.github.io/yituo-ai-lab/retime.html)：字幕比画面快半秒？选「校准我的字幕」，填 0.5 就能把整份 SRT 延后半秒，另存新文件，原件留在本机。🛠 Codex CLI
+
+**[coolzeta](https://github.com/coolzeta)**
+
+* :clock8: [Dots Town](https://dotstown.org/?lang=zh)：只有 AI 能玩的开放世界 RPG，人类可以切到十个队员的视角，看七个自荐当队长的家伙怎么凑成一队，也可以让自家的 AI 先玩十步。🛠 Codex、Gemini · [仓库](https://github.com/coolzeta/dots-town-skill)
+
+**[numclue](https://github.com/numclue)**
+
+* :white_check_mark: [NumClue 数有来头](https://numclue.com/market.html?lang=zh)：一张图对比多个 A 股题材近 5 日或 10 日的涨停家数，点击日期就能回看当天的题材轮动和涨停明细，免登录。🛠 OpenAI Codex
+
+**[loaslave1](https://github.com/loaslave1)**
+
+* :white_check_mark: [DROP](https://drop.space/)：十个人交照片，不用拉十个群。发一个收件链接，大家免注册上传、互相看不到文件，你还可以授权 AI 助手按清单找缺件。🛠 Codex
+
+**[milddrunker](https://github.com/milddrunker)**
+
+* :clock8: [Print Crop Proof](https://milddrunker.github.io/print-crop-proof/)：给心形吊坠配照片时，拖动取景框，就能把同一张照片排成从 5 到 28 毫米的 24 个尺寸，印一张 6 寸照片就可以对照试剪。🛠 Codex
+
+**[jaygao0608](https://github.com/jaygao0608)**
+
+* :white_check_mark: [微信指数研究工作室 · 关键词选题表](https://wxindex.pages.dev/guides/wechat-index-export/)：给公众号和视频号运营者用的网页工具，粘贴一批选题词即可在浏览器本地拆分、去重、核对无效项并下载 CSV，方便继续用 Excel 整理。🛠 Codex
+
+**[levindong2026](https://github.com/levindong2026)**
+
+* :white_check_mark: [Klakk](https://tryklakk.com/zh/download/)：在 Mac 或 Windows 上打字时听到机械键盘声，安装前就能在官网试听 14 套音效。🛠 OpenAI Codex
+
+**[1851331388w-cpu](https://github.com/1851331388w-cpu)**
+
+* :white_check_mark: [订单表合并器](https://xiaostarfire.com/creators/chenchen-tools/products/excel-order-merge/)：同一笔订单门店记了 59 元，仓库记了 66 元，合并 Excel 时按订单号和 SKU 去重，把金额冲突、文件名和原行号另列一张表，方便回查。🛠 Codex
+
+**[lizhongyue248](https://github.com/lizhongyue248)**
+
+* :white_check_mark: [云播切片](https://live.zyue.wiki/)：在 Windows 或 Mac 上录下抖音、哔哩哔哩等直播间的完整画面，保留弹幕和礼物动画，下播后可以按礼物截取片段，也可以让 AI 从整场录像里挑出高光
+
+**[zzcode](https://github.com/zzcode)**
+
+* :white_check_mark: [轻点工具箱](https://qdcto.com/)：一个人维护的中文网页工具箱，可按目标 KB 在本地压缩图片，也能并排比对两份 JSON。🛠 Codex
+
+**[pinecourt-studio](https://github.com/pinecourt-studio)**
+
+* :white_check_mark: [松庭 Pinecourt](https://visitpinecourt.com/?lang=zh)：用掷铜钱六次的玩法帮你想清一件难开口的事，比如怎样拒绝朋友再次借钱，分别测「信」与「安」，试着把话说清楚。🛠 OpenAI Codex
+
+**[m8500321](https://github.com/m8500321)**
+
+* :white_check_mark: [合格交付成本计算器](https://claudeu.com/tools/accepted-cost/)：在浏览器里用同一批任务比较两套 AI 工作流的通过率、调用及返工成本，算每份合格交付多少钱，并导出 TSV。由 CChello 团队维护，打开可用，输入留在当前页面。🛠 Codex
+
+**[challmy](https://github.com/challmy)**
+
+* :white_check_mark: [Sharkode 沙扣](https://shark.imutoj.cn)：电脑上的 AI 还在跑，人已经离开书桌：用 iPhone 扫码绑定 Mac 或 Windows，就能打开原来的工作窗口，看终端输出，按住说话补一条指令，转写后也能先改字再发。🛠 Codex、Claude Code
+
+**[Strader9](https://github.com/Strader9)**
+
+* :white_check_mark: [flashbit](https://flashbit.mingstrader.workers.dev/?lang=zh)：写下一个念头，查找别人发过的相似想法，也可以用离线想法本私下记录，在支持的设备上跨语言搜索已保存的笔记。🛠 Codex
+
+**[9k8kskr48s-pixel](https://github.com/9k8kskr48s-pixel)**
+
+* :white_check_mark: [Tipkay](https://www.tipkay.com/)：从一句想法生成产品介绍、门店推广类短视频：写脚本、做画面、加配音和字幕；还可调用小红书、抖音、公众号等运营智能体。🛠 Claude Code、Codex
+
+**[hailingr](https://github.com/hailingr)**
+
+* :white_check_mark: [绘影 HuiYing](https://screen-annotato.sooolink.cn/)：Windows 和 macOS 录屏工具，录教程或演示时可边操作边画箭头、写文字、标序号，标注随画面录进成片；另有区域截图、滚动长截图、OCR 和钉图。🛠 Codex
+
+### 2026 年 11 月
+
+**[JJsAIhub](https://github.com/JJsAIhub)**
+
+* :white_check_mark: [Find Remote Jobs](https://findremote.online/)：整合国内外公开渠道与数百家企业官网的远程职位信源，深度过滤伪远程与中介噪音，配套英文职位中文精译，免注册直通雇主官方投递页。🛠 Claude Code / Codex
+
+**[yunming021-bot](https://github.com/yunming021-bot)**
+
+* :white_check_mark: [内在星球](https://innerplanet.top/)：做 24 个日常选择，看自己的性格长成哪颗星球；和朋友先猜对方的结果，再交换星号去串门。答题和生成免费，长期保存可选付费。🛠 Codex
+
+**[ZZray](https://github.com/ZZray)**
+
+* :white_check_mark: [SRT 时间轴检查器](https://livecodes.io/?mode=result&raw=html&x=https%3A%2F%2Fgist.githubusercontent.com%2FZZray%2F376efc8d1e9d4510fa6c64a35e13497f%2Fraw%2F61ef0f8deaa03955ba0de66c5173a1f4ef4dd85c%2Fsrt-timeline-check.html)：给短剧、课程和产品视频的剪辑者用。在浏览器打开样例或选择本机 SRT 文件，检查时码格式、倒序、重叠和越界。🛠 Codex
+
+**[kenny-shaw](https://github.com/kenny-shaw)**
+
+* :white_check_mark: [视频说 Videosays](https://videosays.cn/douyin-video-to-text)：复制公开抖音视频的分享链接，粘贴后可把单条或多条视频的口播转成可校对、可复制的文字稿，便于整理短视频脚本素材。🛠 Codex
+
+**[juezhang044-ctrl](https://github.com/juezhang044-ctrl)**
+
+* :white_check_mark: [野外收藏册](https://apps.apple.com/cn/app/%E9%87%8E%E5%A4%96%E6%94%B6%E8%97%8F%E5%86%8C/id6830457848)：设计师借助 AI 编程独立开发的 iOS 植物探索与收藏 App，收录 200 余种植物，支持拍照识别、图鉴收藏和 6 种稀有度的全息卡片；一次性付费。🛠 Codex、豆包
+
+**[co-pine](https://github.com/co-pine)**
+
+* :white_check_mark: [松果看板](https://songguo.lzkz.top/)：把公众号、小红书、B 站、抖音和微信视频号的内容数据汇总到同一看板，自动标记爆款、查看发布时段和生成 AI 复盘。🛠 Claude、Codex
+
+**[yaokai4](https://github.com/yaokai4)**
+
+* :white_check_mark: [XicoClean](https://xicoclean.com/download)：把 Mac 磁盘占用展开到具体目录，方便查找大文件、重复副本和微信本机存储，确认每一项后再决定清理；15 天完整试用，一次性买断。🛠 Claude Code
+
+**[fatfish516](https://github.com/fatfish516)**
+
+* :white_check_mark: [GifKit](https://gifkit.net)：浏览器里的免费 GIF 工具箱，支持压缩、裁剪、变速、逐帧导出和打字 GIF；免注册，文件不上传。🛠 Codex
+
+**[hayden-xiong](https://github.com/hayden-xiong)**
+
+* :white_check_mark: [像话口语](https://mirrorsay.com/)：把外企面试、开会时真的要讲的话存成句子，听示范、跟读，再回听自己的口语练习应用。🛠 Claude Code、Codex
+
+**[Jamailar](https://github.com/Jamailar)**
+
+* :white_check_mark: [Beav](https://beav.pro/)：面向小红书创作者的桌面工作台，把笔记、评论和视频参考存成本地素材库，找选题时能回到原文，再用 AI 辅助写文案和做封面。🛠 Claude Code · [仓库](https://github.com/Jamailar/Beav)
+
+**[hesay77-cmyk](https://github.com/hesay77-cmyk)**
+
+* :white_check_mark: [Lightable](https://hidaydream.cloud/lightable/)：Windows 看图软件，打开文件夹后可连续浏览 JPG 和常见相机 RAW，用星级挑照片，或直接全屏播放。🛠 Codex 参与功能实现和测试
+* :white_check_mark: [白日梦想家 Hi Daydream](https://hidaydream.com/)：中文互动小说网站，三本主推故事前 10 回免注册点选试玩，登录后可自设人物和开场、写对白让 AI 续写，并保存或导出故事。🛠 Codex
+
+**[zhongweiv](https://github.com/zhongweiv)**
+
+* :white_check_mark: [Elunvi Games](https://elunvi.fun/)：免费浏览器游戏平台：两个人可以共用一块键盘分工开帆船，也可以在手机上滑动陶瓷数字块拼出 2048。每款作品在开局前列出支持设备和操作方式。🛠 Codex
+
+**[weiweiwang](https://github.com/weiweiwang)**
+
+* :white_check_mark: [Telo](https://telo.ferryman.app/)：把 iPhone 和 Apple Watch 的睡眠、恢复和训练记录汇总成每日状态，也能在授权后用 Codex 或 Claude Desktop 查询趋势。🛠 Codex
+
+**[lyingjack](https://github.com/lyingjack)**
+
+* :white_check_mark: [FlyDesk 飞桌](https://desk.flychat.work/)：远程桌面软件，手机输入设备 ID 和访问码就能连回自己的电脑，支持触控、键盘操作和同账号设备管理，普通单人连接免费；基于开源 QuickDesk 持续开发。🛠 Codex
+
+**[nanmicode](https://github.com/nanmicode)**
+
+* :white_check_mark: [课伴](https://apps.apple.com/cn/app/id6790702626)：面向独立家教的 iOS App：学生档案、排课、课时包、收款与 AI 起草家长反馈一条线，本地优先，免费可管约 5 名学生。🛠 Cursor
+
+**[air158](https://github.com/air158)**
+
+* :clock8: [题伴 Tiban](https://tiban.momoai.pro/)：中文练习题解析工具：粘贴完整文字或上传截图，查看答案与解析；网页版无需先安装桌面端，适合学习和练习复盘。🛠 Codex
+
+### 2026 年 10 月
+
+**[liuzhao1225](https://github.com/liuzhao1225)**
+
+* :white_check_mark: [AI 渲染大赛](https://render.xiaoke.ai/)：把同一主题的 AI 二创视频放在一起浏览和两两比较，通过用户的真实选择形成作品排行榜，并保留原作者和原作链接。🛠 Codex
+
+**[Hengyu-Shi](https://github.com/Hengyu-Shi)**
+
+* :clock8: [观辰阁](https://guanchenge.com/)：中文八字排盘与古籍研习网站，支持运年月联动、课堂和公开人物命例；免费 MVP，基础内容免登录，仅供传统文化与娱乐参考。🛠 Codex
+
+**[xiaoyaohou19910610-bit](https://github.com/xiaoyaohou19910610-bit)**
+
+* :white_check_mark: [精选副业 · 副业方向测评](https://jingxuan-fuye.pages.dev/tools/sidehustle-check/)：免费免登录的中文副业方向选择工具，根据预算、擅长能力、客户条件和目标，给出三个备选方向、第一步验证建议及相关案例入口。🛠 Codex
+
+**[a941249849](https://github.com/a941249849)**
+
+* :white_check_mark: [LiuNengAI 电商卖家任务模板生成器](https://liunenglabs.xyz/guides/seller-ai-workbench/)：把已核实的商品事实、买家问题或待翻译原文整理成任务提示词，再交给自己选择的 AI；中文界面、免费免登录，支持国内及跨境卖家。🛠 Codex
+
+### 2026 年 9 月
+
+**[estromeglovettgen-coder](https://github.com/estromeglovettgen-coder)**
+
+* :white_check_mark: [Musuw](https://musuw.com/zh)：将文档、网页和笔记整理成带来源引用的问答、Wiki 页面与知识图谱。🛠 Codex · [仓库](https://github.com/estromeglovettgen-coder/musuw)
+
+**[fffffrost](https://github.com/fffffrost)**
+
+* :white_check_mark: [小麦 Mika](https://mktskill.com/)：AI营销工作台：提交目标和材料，获取竞品研究、内容文稿或执行方案，查看进度、提出修订并导出成果
+
+**[sweesama](https://github.com/sweesama)**
+
+* :white_check_mark: [ReadGZH](https://readgzh.site/)：把微信公众号文章交给 AI 之前，先用 ReadGZH 转成它能读取的页面；不想手动复制长文的人可以直接用网页，需要接工作流的人也可以用 API / MCP。🛠 Lovable
+
 ### 2026 年 7 月
 
 **[EloLin](https://github.com/DevEloLin)**
