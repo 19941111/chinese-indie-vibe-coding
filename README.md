@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[yiw58](https://github.com/yiw58)**
+
+* :white_check_mark: [AI987 照尺](https://ai987.my/photo-check/)：报名照显示 50 KB 却提示超限时，用三个相差 1 字节的例子看懂“小于”和“不超过”，也可在浏览器本机核对照片的实际字节、像素和格式，照片不上传。项目方授权代投。🛠 Codex
+
 **[EathonEvans](https://github.com/EathonEvans)**
 
 * :clock8: [IdeaBridge](https://ideabridge.ethon-link.work/)：让独立开发者的想法和作品被同行看见，方便找到愿意试用、给反馈或一起做的人。现在想找 3 位手上有作品的开发者，试一次 10 分钟的产品互评。有兴趣可以在这条投稿下留言
