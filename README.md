@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[zhangchao3456](https://github.com/zhangchao3456)**
+
+* :white_check_mark: [墨阵合兵录](https://mozhen-archer.sublimelarch.chatgpt.site/)：一张「弓」守三关，挪一格就可能多射一箭。网页免登录选 A 或 B，微信搜「墨阵合兵录」还能拼出赵云。想请 5 位新玩家试试微信第一波，回来留一句「我第一次犹豫是在……」。🛠 Codex
+
 **[allimg9988-creator](https://github.com/allimg9988-creator)**
 
 * :white_check_mark: [xu219.cn](https://xu219.cn)：苹果风 WordPress 个人站，起始页、四张桌面卡片、朋友圈、访客记录一套齐全，单人模式，精心打磨。🛠 Muse
