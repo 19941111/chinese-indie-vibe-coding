@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[allimg9988-creator](https://github.com/allimg9988-creator)**
+
+* :white_check_mark: [xu219.cn](https://xu219.cn)：苹果风 WordPress 个人站，起始页、四张桌面卡片、朋友圈、访客记录一套齐全，单人模式，精心打磨。🛠 Muse
+
 **[yiw58](https://github.com/yiw58)**
 
 * :white_check_mark: [AI987 照尺](https://ai987.my/photo-check/)：报名照显示 50 KB 却提示超限时，用三个相差 1 字节的例子看懂“小于”和“不超过”，也可在浏览器本机核对照片的实际字节、像素和格式，照片不上传。项目方授权代投。🛠 Codex
