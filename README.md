@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[19941111](https://github.com/19941111)**
+
+* :white_check_mark: [小店对账台](https://shopcheck-cn.zhanghuilong0419.chatgpt.site/)：小店交班时，把订单和收款流水各粘贴一栏，在浏览器本地逐单合并分次收款和退款，找出总额刚好抵消的少收、多收和漏记，网页免登录免费使用。🛠 Codex（AI 辅助开发
+
 **[AllenBall](https://github.com/AllenBall)**
 
 * :white_check_mark: [羊毛堆 App](https://yangmaodui.com/download)：把淘宝、京东的几条商品链接一起粘贴，逐件查券后价和预估返利，有记录还能看价格走势。支持 iPhone、安卓和鸿蒙。羊毛堆团队授权代投，文案含 AI 辅助创作
