@@ -114,6 +114,7 @@
 
 **[yiw58](https://github.com/yiw58)**
 
+* :white_check_mark: [AI987 数独拍照解题器](https://ai987.my/sudoku/)：数独里这个 4 没有重复，为什么还得擦掉？打开演示，撤回第 4 行第 9 列的 4，选「能填 4 吗」再点「看理由」就能看到它怎样让另一格无数可填。项目方授权代投。🛠 Codex
 * :white_check_mark: [AI987 照尺](https://ai987.my/photo-check/)：报名照显示 50 KB 却提示超限时，用三个相差 1 字节的例子看懂“小于”和“不超过”，也可在浏览器本机核对照片的实际字节、像素和格式，照片不上传。项目方授权代投。🛠 Codex
 
 **[EathonEvans](https://github.com/EathonEvans)**
