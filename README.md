@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[AllenBall](https://github.com/AllenBall)**
+
+* :white_check_mark: [羊毛堆 App](https://yangmaodui.com/download)：把淘宝、京东的几条商品链接一起粘贴，逐件查券后价和预估返利，有记录还能看价格走势。支持 iPhone、安卓和鸿蒙。羊毛堆团队授权代投，文案含 AI 辅助创作
+
 **[kaixiaohuo2026-afk](https://github.com/kaixiaohuo2026-afk)**
 
 * :white_check_mark: [抖点红工具箱](https://doudianhong.pages.dev)：给本地商家用的微信小程序工具箱：写标题、查账号、算预算和毛利，49个行业35个工具，微信搜索「抖点红工具箱」打开就能用。🛠 Muse · [仓库](https://github.com/kaixiaohuo2026-afk/doudianhong-toolbox)
