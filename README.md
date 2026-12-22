@@ -96,6 +96,10 @@
 
 ### 2026 年 12 月
 
+**[kaixiaohuo2026-afk](https://github.com/kaixiaohuo2026-afk)**
+
+* :white_check_mark: [抖点红工具箱](https://doudianhong.pages.dev)：给本地商家用的微信小程序工具箱：写标题、查账号、算预算和毛利，49个行业35个工具，微信搜索「抖点红工具箱」打开就能用。🛠 Muse · [仓库](https://github.com/kaixiaohuo2026-afk/doudianhong-toolbox)
+
 **[zhangchao3456](https://github.com/zhangchao3456)**
 
 * :white_check_mark: [墨阵合兵录](https://mozhen-archer.sublimelarch.chatgpt.site/)：一张「弓」守三关，挪一格就可能多射一箭。网页免登录选 A 或 B，微信搜「墨阵合兵录」还能拼出赵云。想请 5 位新玩家试试微信第一波，回来留一句「我第一次犹豫是在……」。🛠 Codex
