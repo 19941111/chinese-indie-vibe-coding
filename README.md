@@ -98,7 +98,7 @@
 
 **[19941111](https://github.com/19941111)**
 
-* :white_check_mark: [小店对账台](https://shopcheck-cn.zhanghuilong0419.chatgpt.site/)：小店交班时，把订单和收款流水各粘贴一栏，在浏览器本地逐单合并分次收款和退款，找出总额刚好抵消的少收、多收和漏记，网页免登录免费使用。🛠 Codex（AI 辅助开发
+* :white_check_mark: [小店对账台](https://shopcheck-cn.zhanghuilong0419.chatgpt.site/)：两边合计都是 200 元，仍有一单少收 5 元、另一单多收 5 元。把订单和流水各粘贴一栏，在本机逐单核对分次收款和退款。网页免费，免登录。🛠 Codex
 
 **[AllenBall](https://github.com/AllenBall)**
 
